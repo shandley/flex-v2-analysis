@@ -1,0 +1,49 @@
+[project]
+name = "flex-v2-analysis"
+version = "0.1.0"
+description = "Downstream analysis pipeline for 10X Flex v2 CRISPR screens"
+readme = "README.md"
+authors = [
+    { name = "Scott Handley", email = "handley.scott@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "scanpy>=1.10",
+    "anndata>=0.10",
+    "pertpy>=0.9",
+    "mudata>=0.3",
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "scipy>=1.12",
+    "scikit-learn>=1.4",
+    "decoupler>=1.8",
+    "gseapy>=1.1",
+    "jupyter>=1.0",
+    "rich>=13.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.10,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "pyright",
+    "pytest",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+venvPath = "."
+venv = ".venv"

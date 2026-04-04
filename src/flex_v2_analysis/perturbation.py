@@ -1,0 +1,88 @@
+"""Perturbation analysis workflows for Flex v2 CRISPR screens.
+
+This module provides wrapper functions for the two recommended analysis paths:
+- Python: pertpy (Mixscape reimplementation + augmented Mixscape)
+- R bridge: SCEPTRE (via rpy2, optional)
+
+For most analyses, start with pertpy. Use SCEPTRE for formal association testing.
+"""
+
+import anndata as ad
+import numpy as np
+import pandas as pd
+
+
+def assign_guides_threshold(
+    adata: ad.AnnData,
+    min_umis: int = 3,
+    max_guides: int = 1,
+) -> ad.AnnData:
+    """Assign guides to cells using a simple UMI threshold.
+
+    Cells with more than max_guides detected are labeled as 'multiplet'.
+    Cells with no guide above threshold are labeled as 'unassigned'.
+
+    Adds 'guide_id' and 'target_gene' columns to .obs.
+    """
+    if "crispr" not in adata.obsm:
+        raise ValueError("No CRISPR data in adata.obsm['crispr']")
+
+    crispr_df = adata.obsm["crispr"]
+    detected = crispr_df >= min_umis
+
+    n_detected = detected.sum(axis=1)
+
+    guide_ids: list[str] = []
+    for idx in range(len(adata)):
+        n = int(n_detected.iloc[idx])
+        if n == 0:
+            guide_ids.append("unassigned")
+        elif n > max_guides:
+            guide_ids.append("multiplet")
+        else:
+            # Take the guide with highest UMI count
+            row = crispr_df.iloc[idx]
+            top_guide = str(row[detected.iloc[idx]].idxmax())
+            guide_ids.append(top_guide)
+
+    adata.obs["guide_id"] = guide_ids
+    adata.obs["guide_id"] = adata.obs["guide_id"].astype("category")
+
+    return adata
+
+
+def assign_guides_pertpy(adata: ad.AnnData) -> ad.AnnData:
+    """Assign guides using pertpy's Mixscape implementation.
+
+    This is the recommended approach for production analysis.
+    Requires pertpy >= 0.9.
+
+    The function runs pertpy's guide assignment which classifies cells
+    as perturbed, non-perturbed (escaped), or non-targeting.
+    """
+    import pertpy as pt
+
+    # pertpy expects guide counts in a specific format
+    # Set up the perturbation object
+    mix = pt.tl.Mixscape()
+    mix.perturbation_signature(adata, "guide_id", "NT", "rest")
+    mix.mixscape(adata, "guide_id", "NT", "rest")
+
+    return adata
+
+
+def summarize_perturbations(adata: ad.AnnData) -> pd.DataFrame:
+    """Summarize perturbation assignment statistics.
+
+    Returns a DataFrame with per-guide counts and percentages.
+    """
+    if "guide_id" not in adata.obs.columns:
+        raise ValueError("Run guide assignment first (assign_guides_threshold or assign_guides_pertpy)")
+
+    counts = adata.obs["guide_id"].value_counts()
+    df = pd.DataFrame({
+        "guide_id": counts.index.astype(str),
+        "n_cells": counts.values,
+        "pct": np.round(100 * counts.values / len(adata), 2),
+    })
+    return df.sort_values("n_cells", ascending=False).reset_index(drop=True)
