@@ -7,7 +7,7 @@ Provides reusable Python modules and executable notebooks for the full analysis 
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR_ORG/flex-v2-analysis.git
+git clone https://github.com/shandley/flex-v2-analysis.git
 cd flex-v2-analysis
 uv sync
 ```
