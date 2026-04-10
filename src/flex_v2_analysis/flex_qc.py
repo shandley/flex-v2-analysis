@@ -142,8 +142,10 @@ def compute_flex_qc(
     if report.median_pct_mito > 5:
         report.warnings.append(f"High mito content: {report.median_pct_mito:.1f}% (Flex typically <1%)")
 
-    if report.pct_multi_guide > 10:
-        report.warnings.append(f"High multi-guide rate: {report.pct_multi_guide}% (may indicate high MOI)")
+    if report.pct_multi_guide > 30:
+        report.warnings.append(f"High multi-guide rate: {report.pct_multi_guide}% (may indicate high MOI or multiplets)")
+    elif report.pct_multi_guide > 10:
+        report.warnings.append(f"Elevated multi-guide rate: {report.pct_multi_guide}% (review MOI expectations for your library)")
 
     if report.guide_representation_cv > 2.0:
         report.warnings.append(f"Uneven guide representation (CV={report.guide_representation_cv})")

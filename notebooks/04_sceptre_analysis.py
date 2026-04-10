@@ -1,11 +1,13 @@
 # %% [markdown]
-# # 04 - SCEPTRE Analysis (R)
+# # 04 - SCEPTRE Analysis (R) -- WORK IN PROGRESS
+#
+# **Status: This notebook exports data for SCEPTRE but the R analysis has not
+# been run end-to-end. The R code below is a template -- test it on your data
+# before treating results as validated.**
 #
 # SCEPTRE is the gold standard for perturbation-gene association testing
 # in single-cell CRISPR screens. It is the only tool officially recommended
 # by 10X Genomics for this purpose.
-#
-# **This notebook prepares data for SCEPTRE and provides the R commands to run it.**
 #
 # Reference: https://timothy-barry.github.io/sceptre-book/
 #
@@ -45,7 +47,7 @@ if adata.raw is not None:
 else:
     gex_matrix = adata.X.T
 
-scipy.io.mmwrite(str(RESULTS_DIR / "gene_expression.mtx"), gex_matrix)
+scipy.io.mmwrite(str(RESULTS_DIR / "gene_expression.mtx"), gex_matrix)  # deprecated in scipy 1.13+
 
 # Gene names
 gene_df = pd.DataFrame({"gene_id": adata.var_names})

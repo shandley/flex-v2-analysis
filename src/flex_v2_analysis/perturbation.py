@@ -1,10 +1,9 @@
 """Perturbation analysis workflows for Flex v2 CRISPR screens.
 
-This module provides wrapper functions for the two recommended analysis paths:
-- Python: pertpy (Mixscape reimplementation + augmented Mixscape)
-- R bridge: SCEPTRE (via rpy2, optional)
-
-For most analyses, start with pertpy. Use SCEPTRE for formal association testing.
+This module provides guide assignment and perturbation analysis:
+- Threshold-based assignment: simple, tested, good for exploration
+- pertpy Mixscape: experimental, not yet validated on Flex data
+- SCEPTRE (R): recommended for formal association testing (see notebook 04)
 """
 
 import anndata as ad
@@ -22,7 +21,12 @@ def assign_guides_threshold(
     Cells with more than max_guides detected are labeled as 'multiplet'.
     Cells with no guide above threshold are labeled as 'unassigned'.
 
-    Adds 'guide_id' and 'target_gene' columns to .obs.
+    Note: max_guides=1 means any cell with 2+ detected guides is labeled
+    'multiplet' and excluded from downstream DE. For high-MOI libraries
+    this may discard a large fraction of cells. Set max_guides higher if
+    your library design expects multiple guides per cell.
+
+    Adds 'guide_id' column to .obs.
     """
     if "crispr" not in adata.obsm:
         raise ValueError("No CRISPR data in adata.obsm['crispr']")
@@ -54,11 +58,13 @@ def assign_guides_threshold(
 def assign_guides_pertpy(adata: ad.AnnData) -> ad.AnnData:
     """Assign guides using pertpy's Mixscape implementation.
 
-    This is the recommended approach for production analysis.
+    EXPERIMENTAL: This function has not been validated on Flex v2 data.
+    The default parameters may not be appropriate for all libraries.
     Requires pertpy >= 0.9.
 
-    The function runs pertpy's guide assignment which classifies cells
-    as perturbed, non-perturbed (escaped), or non-targeting.
+    Classifies cells as perturbed, non-perturbed (escaped), or
+    non-targeting. Use threshold assignment for initial exploration
+    and validate Mixscape results before relying on them.
     """
     import pertpy as pt
 

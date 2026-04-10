@@ -9,13 +9,15 @@ def run_gex_qc(
     adata: ad.AnnData,
     min_genes: int = 200,
     max_genes: int = 8000,
-    max_pct_mito: float = 20.0,
+    max_pct_mito: float = 5.0,
     min_counts: int = 500,
 ) -> ad.AnnData:
     """Standard GEX quality control for Flex v2 data.
 
-    Flex data typically has very low mitochondrial reads (~0.3% for chop-fix).
-    The max_pct_mito threshold can be relaxed for Flex.
+    Flex data typically has very low mitochondrial reads (<1% for probe-based
+    capture). The default max_pct_mito=5% is conservative for Flex -- most
+    healthy Flex libraries will show <1%. Adjust thresholds based on your
+    data's QC distributions before filtering.
 
     Adds QC metrics to .obs and filters cells.
     """

@@ -39,13 +39,13 @@ summary = summarize_perturbations(adata)
 print(summary.to_string(index=False))
 
 # %% [markdown]
-# ## Method 2: pertpy Mixscape (recommended for production)
+# ## Method 2: pertpy Mixscape (experimental)
 #
 # Uses pertpy's reimplementation of Mixscape to classify cells as
-# perturbed, escaped, or non-targeting. This is more sophisticated
-# than simple thresholding.
+# perturbed, escaped, or non-targeting. More sophisticated than simple
+# thresholding but has not been validated on Flex v2 data.
 #
-# **Uncomment when ready for full analysis.**
+# **Uncomment and validate against threshold results before relying on this.**
 
 # %%
 # adata = assign_guides_pertpy(adata)
