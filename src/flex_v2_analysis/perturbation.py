@@ -55,12 +55,20 @@ def assign_guides_threshold(
     return adata
 
 
-def assign_guides_pertpy(adata: ad.AnnData) -> ad.AnnData:
+def assign_guides_pertpy(
+    adata: ad.AnnData,
+    control_label: str = "Non-Targeting",
+) -> ad.AnnData:
     """Assign guides using pertpy's Mixscape implementation.
 
     EXPERIMENTAL: This function has not been validated on Flex v2 data.
     The default parameters may not be appropriate for all libraries.
     Requires pertpy >= 0.9.
+
+    Args:
+        adata: AnnData with 'guide_id' in .obs (from threshold assignment).
+        control_label: Label used for non-targeting control guides in .obs['guide_id'].
+            Defaults to "Non-Targeting". Must match the actual control label in your data.
 
     Classifies cells as perturbed, non-perturbed (escaped), or
     non-targeting. Use threshold assignment for initial exploration
@@ -71,8 +79,8 @@ def assign_guides_pertpy(adata: ad.AnnData) -> ad.AnnData:
     # pertpy expects guide counts in a specific format
     # Set up the perturbation object
     mix = pt.tl.Mixscape()
-    mix.perturbation_signature(adata, "guide_id", "NT", "rest")
-    mix.mixscape(adata, "guide_id", "NT", "rest")
+    mix.perturbation_signature(adata, "guide_id", control_label)
+    mix.mixscape(adata, "guide_id", control_label)
 
     return adata
 
